@@ -91,6 +91,17 @@ describe('Instagram carousel', () => {
     expect(activePost().attributes('href')).toBe(posts[0]!.links![0]!.url)
   })
 
+  it('restarts autoplay when selecting the already active dot', async () => {
+    await show()
+    await vi.advanceTimersByTimeAsync(3000)
+    const activeDot = wrapper.get('button[aria-current="true"]')
+    await activeDot.trigger('click')
+    await vi.advanceTimersByTimeAsync(3999)
+    expect(activePost().attributes('href')).toBe(posts[0]!.links![0]!.url)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(activePost().attributes('href')).toBe(posts[1]!.links![0]!.url)
+  })
+
   it('pauses on hover and honours changes to the reduced motion preference', async () => {
     const motion = Object.assign(new EventTarget(), { matches: true })
     vi.stubGlobal('matchMedia', () => motion)

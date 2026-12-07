@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onScopeDispose, ref, useId, watchEffect } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, useId, watch } from 'vue'
 import { publicImageUrl } from '@/api/presentation'
 import { getCollection } from '@/api/public'
 import instagramIcon from '@/assets/social/instagram.png'
@@ -30,31 +30,32 @@ const focused = ref(false)
 const reducedMotion = ref(false)
 const documentHidden = ref(false)
 const swipeStart = ref<Touch | null>(null)
+const canAutoplay = computed(
+  () =>
+    posts.value.length > 1 &&
+    !hovered.value &&
+    !focused.value &&
+    !reducedMotion.value &&
+    !documentHidden.value &&
+    !swipeStart.value,
+)
 let rotation: ReturnType<typeof setTimeout> | undefined
 
-function scheduleRotation() {
+function resetAutoplay() {
   clearTimeout(rotation)
-  const count = posts.value.length
-  if (
-    count < 2 ||
-    hovered.value ||
-    focused.value ||
-    reducedMotion.value ||
-    documentHidden.value ||
-    swipeStart.value
-  )
-    return
-  rotation = setTimeout(() => showSlide(activeIndex.value + 1), 4000)
+  rotation = canAutoplay.value
+    ? setTimeout(() => showSlide(activeIndex.value + 1), 4000)
+    : undefined
 }
 
 function showSlide(index: number) {
   const count = posts.value.length
   if (!count) return
   activeIndex.value = (index + count) % count
-  scheduleRotation()
+  resetAutoplay()
 }
 
-watchEffect(scheduleRotation)
+watch(canAutoplay, resetAutoplay, { immediate: true })
 onScopeDispose(() => clearTimeout(rotation))
 
 onMounted(() => {
