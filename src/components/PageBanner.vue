@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import logo from '@/assets/blogo.png'
+import { useSiteLogo } from '@/composables/useHolidayEffects'
 import { presentation } from '@/services/presentation'
 import HolidayBannerEffects from './HolidayBannerEffects.vue'
 import { previewMode } from '@/config'
@@ -13,6 +13,7 @@ const props = defineProps<{
   mark?: string
 }>()
 const route = useRoute()
+const logo = useSiteLogo()
 const image = shallowRef(presentation.choose(props.pageKey || route.path))
 const photoFailed = ref(false)
 const markFailed = ref(false)

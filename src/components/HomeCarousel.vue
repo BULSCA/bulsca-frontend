@@ -5,10 +5,11 @@ import { presentation } from '@/services/presentation'
 import { buildHeroSlides } from '@/services/carousel'
 import { bundledImages } from '@/content/presentation'
 import { publicImageUrl } from '@/api/presentation'
-import logo from '@/assets/blogo.png'
+import { useSiteLogo } from '@/composables/useHolidayEffects'
 import SafeLink from './SafeLink.vue'
 import HolidayBannerEffects from './HolidayBannerEffects.vue'
 const props = defineProps<{ highlights: PublicEntry[] }>()
+const logo = useSiteLogo()
 const now = ref(Date.now())
 const slides = computed(() =>
   buildHeroSlides(presentation.config.value.campaigns, props.highlights, new Date(now.value)),

@@ -1,5 +1,6 @@
 import {
   computed,
+  inject,
   onBeforeUnmount,
   onMounted,
   provide,
@@ -7,6 +8,8 @@ import {
   type InjectionKey,
   type Ref,
 } from 'vue'
+import christmasLogo from '@/assets/blogo-christmas.png'
+import regularLogo from '@/assets/blogo.png'
 import { occasionForDay, type Occasion } from '@/services/occasions'
 import { presentation } from '@/services/presentation'
 import { londonDay } from '@/utils/dates'
@@ -17,6 +20,11 @@ interface HolidayEffectsState {
 }
 
 export const holidayEffectsKey: InjectionKey<HolidayEffectsState> = Symbol('holiday effects')
+
+export function useSiteLogo() {
+  const holiday = inject(holidayEffectsKey, null)
+  return computed(() => (holiday?.occasion.value === 'christmas' ? christmasLogo : regularLogo))
+}
 
 export function provideHolidayEffects() {
   const day = ref(londonDay(new Date()))
@@ -49,4 +57,6 @@ export function provideHolidayEffects() {
     document.removeEventListener('visibilitychange', updateDay)
     media?.removeEventListener('change', updateMotion)
   })
+
+  return occasion
 }

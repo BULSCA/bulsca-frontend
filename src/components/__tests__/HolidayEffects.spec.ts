@@ -1,9 +1,16 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, h, nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import App from '@/App.vue'
+import christmasLogo from '@/assets/blogo-christmas.png'
+import regularLogo from '@/assets/blogo.png'
+import HomeCarousel from '@/components/HomeCarousel.vue'
+import PageBanner from '@/components/PageBanner.vue'
 import HolidayBannerEffects from '@/components/HolidayBannerEffects.vue'
 import HolidayConfetti from '@/components/HolidayConfetti.vue'
 import { provideHolidayEffects } from '@/composables/useHolidayEffects'
+import { presentation } from '@/services/presentation'
 
 let wrapper: VueWrapper | undefined
 const confetti = () => document.querySelector('.holiday-confetti')
@@ -32,6 +39,55 @@ afterEach(() => {
 })
 
 describe('public holiday effects', () => {
+  it('switches the site logos and favicon at the December boundaries', async () => {
+    vi.setSystemTime(new Date('2026-11-30T23:59:00Z'))
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }))
+    const ensure = vi.spyOn(presentation, 'ensure').mockResolvedValue()
+    const favicon = Object.assign(document.createElement('link'), {
+      rel: 'icon',
+      href: '/favicon.ico',
+    })
+    document.head.append(favicon)
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/',
+          component: defineComponent({
+            setup: () => () => [
+              h(HomeCarousel, { highlights: [] }),
+              h(PageBanner, { title: 'About BULSCA' }),
+              h(PageBanner, { title: 'Welfare', mark: '/welfare.svg' }),
+            ],
+          }),
+        },
+      ],
+    })
+
+    try {
+      await router.push('/')
+      wrapper = mount(App, {
+        global: { plugins: [router], stubs: { NavBar: true, GlobalNotice: true, Footer: true } },
+      })
+      const logos = () =>
+        wrapper!.findAll('.carousel-logo, .banner-logo').map((image) => image.attributes('src'))
+      expect(logos()).toEqual([regularLogo, regularLogo, '/welfare.svg'])
+      expect(favicon.href).toMatch(/\/favicon\.ico$/)
+
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(logos()).toEqual([christmasLogo, christmasLogo, '/welfare.svg'])
+      expect(favicon.href).toMatch(/\/blogo-christmas\.png$/)
+
+      vi.setSystemTime(new Date('2026-12-31T23:59:00Z'))
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(logos()).toEqual([regularLogo, regularLogo, '/welfare.svg'])
+      expect(favicon.href).toMatch(/\/favicon\.ico$/)
+    } finally {
+      favicon.remove()
+      ensure.mockRestore()
+    }
+  })
+
   it('changes from the snowman to New Year artwork and removes the confetti after five seconds', async () => {
     const { banner } = show('2026-12-31T23:59:00Z')
     await nextTick()

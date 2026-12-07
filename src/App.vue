@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterView, useRoute, useRouter } from 'vue-router'
-import { ref } from 'vue'
+import { onMounted, ref, watchEffect } from 'vue'
+import christmasLogo from '@/assets/blogo-christmas.png'
 import NavBar from './components/NavBar.vue'
 import Footer from './components/Footer.vue'
 import ErrorBoundary from './components/ErrorBoundary.vue'
@@ -12,7 +13,16 @@ import HolidayConfetti from './components/HolidayConfetti.vue'
 import { provideHolidayEffects } from './composables/useHolidayEffects'
 const route = useRoute()
 const router = useRouter()
-provideHolidayEffects()
+const occasion = provideHolidayEffects()
+onMounted(() => {
+  const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+  if (!favicon) return
+
+  const regularFavicon = favicon.href
+  watchEffect(() => {
+    favicon.href = occasion.value === 'christmas' ? christmasLogo : regularFavicon
+  })
+})
 const routeFailed = ref(false)
 router.onError(() => { routeFailed.value = true; reportError('route', '/navigation') })
 router.afterEach((_to, _from, failure) => { if (!failure) routeFailed.value = false })
