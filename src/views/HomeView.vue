@@ -5,18 +5,16 @@ import PageSection from '@/components/PageSection.vue'
 import IconTextRow from '@/components/IconTextRow.vue'
 import NavigationTile from '@/components/NavigationTile.vue'
 import ChampionshipBand from '@/components/ChampionshipBand.vue'
-import PublicCards from '@/components/PublicCards.vue'
 import InstagramCarousel from '@/components/InstagramCarousel.vue'
-import RequestError from '@/components/RequestError.vue'
 import { useApi } from '@/composables/useApi'
 import { getCollection } from '@/api/public'
 import { presentation } from '@/services/presentation'
 import { bundledImages } from '@/content/presentation'
-const { data, loading, error, execute } = useApi((signal: AbortSignal) =>
-  getCollection('highlights', signal),
-)
+const { data, execute } = useApi((signal: AbortSignal) => getCollection('highlights', signal))
 void execute()
 const config = presentation.config
+const freshersTileImage = bundledImages[2]!.url
+const clubsTileImage = bundledImages[0]!.url
 </script>
 <template>
   <PageLayout title="University lifesaving, together" home full-width>
@@ -51,12 +49,8 @@ const config = presentation.config
         <NavigationTile
           title="New to lifesaving?"
           to="/freshers"
-          :image="bundledImages[2]!.url"
-        /><NavigationTile
-          title="Find a club"
-          to="/get-involved/clubs"
-          :image="bundledImages[0]!.url"
-        />
+          :image="freshersTileImage"
+        /><NavigationTile title="Find a club" to="/get-involved/clubs" :image="clubsTileImage" />
       </nav>
     </PageSection>
     <ChampionshipBand

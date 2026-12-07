@@ -9,6 +9,10 @@ import PageLayout from '@/components/PageLayout.vue'
 import NavigationTile from '@/components/NavigationTile.vue'
 import CardFrame from '@/components/CardFrame.vue'
 import { bundledImages } from '@/content/presentation'
+function tileImage(index: number) {
+  return bundledImages[index % bundledImages.length]?.url
+}
+
 const route = useRoute()
 const page = computed(() => pages[String(route.meta.content)] || pages.about!)
 const tiled = computed(() =>
@@ -34,7 +38,7 @@ const tiled = computed(() =>
           v-if="tiled"
           :title="link.label"
           :to="link.url"
-          :image="bundledImages[index % bundledImages.length]!.url"
+          :image="tileImage(index)"
         /><SafeLink v-else :to="link.url">{{ link.label }}</SafeLink></template
       >
     </nav>
