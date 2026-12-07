@@ -24,7 +24,6 @@ const config = presentation.config
     <PageSection>
       <header class="home-intro">
         <p class="eyebrow">British Universities Life Saving Clubs’ Association</p>
-        <h1>University lifesaving, together</h1>
       </header>
       <div class="feature-rows">
         <IconTextRow title="Acting Governing Body" icon="announcement"
@@ -60,29 +59,10 @@ const config = presentation.config
         />
       </nav>
     </PageSection>
-    <PageSection title="Competition highlights" tone="soft" :aria-busy="loading">
-      <p v-if="loading && !data" role="status">Loading competition highlights…</p>
-      <RequestError
-        v-if="error"
-        :error="error"
-        :stale="!!data"
-        :busy="loading"
-        @retry="execute()"
-      />
-      <PublicCards v-if="data?.data.length" :entries="data.data" />
-      <p v-else-if="data">There are no published competitions here yet.</p>
-      <RouterLink to="/competitions/calendar" class="text-link"
-        >Browse the competition calendar</RouterLink
-      >
-    </PageSection>
     <ChampionshipBand
       v-if="config.championship_campaign"
       :campaign="config.championship_campaign"
     />
-    <PageSection title="News from BULSCA"
-      ><p>Read announcements and updates from the university lifesaving community.</p>
-      <RouterLink to="/latest" class="text-link">Browse the latest news</RouterLink></PageSection
-    >
     <InstagramCarousel />
   </PageLayout>
 </template>
