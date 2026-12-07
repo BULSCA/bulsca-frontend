@@ -125,7 +125,7 @@ function hideBrokenImage(event: Event) {
     @focusin="pauseForFocus"
     @focusout="leaveCarousel"
   >
-    <h2 :id="headingId">Latest from the BULSCA Instagram</h2>
+    <h2 :id="headingId" class="header header-larger">Latest from the BULSCA Instagram</h2>
     <div
       class="instagram-viewport"
       @mouseenter="hovered = true"
@@ -205,8 +205,6 @@ function hideBrokenImage(event: Event) {
 
 .instagram-carousel h2 {
   margin: 0.5rem 1rem 1.5rem;
-  font-size: 1.25rem;
-  font-weight: 600;
 }
 
 .instagram-viewport {
