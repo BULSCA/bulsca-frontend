@@ -27,6 +27,7 @@
   background: linear-gradient(90deg, #050322c9, #05032280);
 }
 .page-banner-content {
+  position: relative;
   width: min(1200px, 100%);
   margin: 0 auto;
   padding: 2.5rem 1.5rem;
@@ -70,6 +71,7 @@
   justify-content: center;
 }
 .carousel-slide {
+  position: relative;
   text-align: center;
   width: min(1100px, 100%);
   padding: 1.5rem 2rem 5rem;

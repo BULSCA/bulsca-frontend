@@ -3,6 +3,7 @@ import { onMounted, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import logo from '@/assets/blogo.png'
 import { presentation } from '@/services/presentation'
+import HolidayBannerEffects from './HolidayBannerEffects.vue'
 const props = defineProps<{ title: string; subtitle?: string; pageKey?: string }>()
 const route = useRoute()
 const image = shallowRef(presentation.choose(props.pageKey || route.path))
@@ -32,6 +33,7 @@ function failed() {
       @error="failed"
     />
     <div class="hero-shade" />
+    <HolidayBannerEffects />
     <div class="page-banner-content">
       <img class="banner-logo" :src="logo" alt="" aria-hidden="true" />
       <div>

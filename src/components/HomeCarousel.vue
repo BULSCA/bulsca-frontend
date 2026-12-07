@@ -7,6 +7,7 @@ import { bundledImages } from '@/content/presentation'
 import { publicImageUrl } from '@/api/presentation'
 import logo from '@/assets/blogo.png'
 import SafeLink from './SafeLink.vue'
+import HolidayBannerEffects from './HolidayBannerEffects.vue'
 const props = defineProps<{ highlights: PublicEntry[] }>()
 const now = ref(Date.now())
 const slides = computed(() =>
@@ -128,6 +129,7 @@ onBeforeUnmount(() => {
       @error="failed"
     />
     <div class="hero-shade" />
+    <HolidayBannerEffects />
     <div
       class="carousel-slide"
       role="group"
