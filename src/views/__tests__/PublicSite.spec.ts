@@ -205,9 +205,11 @@ describe('live services may be unavailable', () => {
   it('isolates unavailable homepage widgets from static content', async () => {
     config.previewMode = false
     const transport = await import('@/api/client')
-    vi.spyOn(transport, 'read').mockRejectedValue(new ApiFailure('server', 'Service unavailable', 500))
+    const read = vi.spyOn(transport, 'read').mockRejectedValue(new ApiFailure('server', 'Service unavailable', 500))
     const { app } = await visit('/')
-    await vi.waitFor(() => expect(app.findAll('[role="alert"]').length).toBe(2))
+    await vi.waitFor(() => expect(app.findAll('[role="alert"]').length).toBe(1))
+    expect(read.mock.calls.map(([path]) => path)).toContain('/social/posts')
+    expect(app.find('.instagram-carousel').exists()).toBe(false)
     expect(app.get('h1').text()).toBe('University lifesaving, together')
     expect(app.find('.home-carousel .hero-photo').exists()).toBe(true)
     expect(app.text()).toContain('By Students, For Students')
