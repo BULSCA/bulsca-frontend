@@ -1,5 +1,6 @@
 import type { Article, ArticleList, ArticleResponse } from '@/api/articles/types'
 import type { PublicDocument, PublicEntry, PublicKind } from '@/api/public/types'
+import { bundledImages } from '@/content/presentation'
 
 const entry = (kind: PublicKind, slug: string, title: string, summary: string, extra: Partial<PublicEntry> = {}): PublicEntry => ({ id: slug, kind, slug, title, summary, ...extra })
 export const clubs = [
@@ -33,7 +34,12 @@ export const casualties = [
   entry('casualties', 'sample-casualty.1', 'Sample casualty briefing', 'A fictional casualty profile, provided for interface preview only.', { tags: ['Training'] }),
 ]
 export const championships = ['2026', '2025', '2024', '2023'].map(year => entry('championships', year, `Championships ${year}`, 'Explore a championship year and its associated resources.'))
-export const social = [entry('social', 'sample-update', 'University lifesaving community', 'This is a sample social update. Visit BULSCA’s official social pages for real news.', { links: [{ label: 'BULSCA on Instagram', url: 'https://www.instagram.com/bulsca/' }] })]
+export const social = bundledImages.map((image) =>
+  entry('social', image.id, 'Sample Instagram update', `Preview image of ${image.alt.toLowerCase()}. Opens the BULSCA Instagram profile.`, {
+    image_url: image.url,
+    links: [{ label: 'BULSCA on Instagram', url: 'https://www.instagram.com/bulsca/' }],
+  }),
+)
 
 export function document(item: PublicEntry, extra: Partial<PublicDocument> = {}): PublicDocument {
   return { ...item, sections: [{ heading: 'About this sample', paragraphs: [item.summary || '', 'All people, clubs and results on this preview are sample data.'] }], ...extra }

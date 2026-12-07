@@ -6,7 +6,7 @@ import IconTextRow from '@/components/IconTextRow.vue'
 import NavigationTile from '@/components/NavigationTile.vue'
 import ChampionshipBand from '@/components/ChampionshipBand.vue'
 import PublicCards from '@/components/PublicCards.vue'
-import ApiSection from '@/components/ApiSection.vue'
+import InstagramCarousel from '@/components/InstagramCarousel.vue'
 import RequestError from '@/components/RequestError.vue'
 import { useApi } from '@/composables/useApi'
 import { getCollection } from '@/api/public'
@@ -83,8 +83,6 @@ const config = presentation.config
       ><p>Read announcements and updates from the university lifesaving community.</p>
       <RouterLink to="/latest" class="text-link">Browse the latest news</RouterLink></PageSection
     >
-    <PageSection tone="soft"
-      ><ApiSection endpoint="social" title="From the community"
-    /></PageSection>
+    <InstagramCarousel />
   </PageLayout>
 </template>
