@@ -10,6 +10,7 @@ import { browsePages } from '@/content/browse'
 import { ApiFailure } from '@/api/errors'
 import apiClient from '@/api/client'
 import { previewResponse } from '@/preview/service'
+import { londonDay } from '@/utils/dates'
 const config = vi.hoisted(() => ({ previewMode: true, websiteApiBase: '/api/v1', competitionApiBase: '/api/v1', portalUrl: 'https://portal.bulsca.co.uk' }))
 vi.mock('@/config', () => config)
 vi.mock('@/services/diagnostics', () => ({ reportError: vi.fn<() => void>() }))
@@ -47,7 +48,7 @@ describe('complete public browsing in preview mode', () => {
   it('all navigation and content links resolve without falling through to the catch-all', async () => {
     const router = createSiteRouter(createMemoryHistory())
     const links = [...navigation.flatMap(item => [item.to, ...(item.children || []).map(child => child.to)]),
-      ...Object.values(pages).flatMap(page => page.links.map(link => link.url)),
+      ...Object.values(pages).flatMap(page => page.links?.map(link => link.url) || []),
       ...Object.values(browsePages).flatMap(page => page.links.map(link => link.url))]
     for (const path of links.filter(link => link.startsWith('/'))) {
       const match = router.resolve(path)
@@ -96,20 +97,36 @@ describe('complete public browsing in preview mode', () => {
     expect(app.text()).toContain('no mailing-list subscription was submitted')
   })
 
-  it('shares a single highlights read between the carousel and competition cards', async () => {
+  it('shares a single highlights read between the carousel and the homepage competition banner', async () => {
     const publicApi = await import('@/api/public')
-    const requests = vi.spyOn(publicApi, 'getCollection')
+    const getCollection = publicApi.getCollection
+    const requests = vi.spyOn(publicApi, 'getCollection').mockImplementation(async (endpoint, signal, query) => {
+      const response = await getCollection(endpoint, signal, query)
+      if (endpoint === 'highlights' && response.data[0]) response.data[0].date = londonDay(new Date())
+      return response
+    })
     const { app } = await visit('/')
     await vi.waitFor(() => expect(app.find('a[href="/competitions/example-university-2026.1"]').exists()).toBe(true))
     expect(requests.mock.calls.filter(call => call[0] === 'highlights')).toHaveLength(1)
     expect(app.find('.home-carousel').exists()).toBe(true)
-    expect(app.findAll('.competition-card')).toHaveLength(2)
+    await app.get('.home-carousel button[aria-label^="Show slide 1:"]').trigger('click')
+    expect(app.findAll('a[href="https://live.bulsca.co.uk"]')).toHaveLength(2)
+  })
+
+  it('opens saved SERC links and supports multiple named tags', async () => {
+    const { app, router } = await visit('/resources/sercs?open=1')
+    await vi.waitFor(() => expect(app.find('h1').text()).toBe('Pool rescue practice'))
+    expect(router.currentRoute.value.path).toBe('/resources/sercs/1')
+    await router.push({ path: '/resources/sercs', query: { tag: ['Pool', 'Dry'] } })
+    await vi.waitFor(() => expect(app.text()).toContain('First aid practice'))
+    expect(app.text()).toContain('Pool rescue practice')
+    expect(app.findAll('.training-tags input:checked')).toHaveLength(2)
   })
 
   it('restores the icon rows and supplies the full-width Champs campaign through presentation data', async () => {
     const { app } = await visit('/')
     await vi.waitFor(() => expect(app.find('.championship-band').exists()).toBe(true))
-    expect(app.findAll('.icon-text-row h2').map(heading => heading.text())).toEqual(['Acting Governing Body', 'By Students, For Students', 'Our Aims'])
+    expect(app.findAll('.icon-text-row h2').map(heading => heading.text())).toEqual(['Acting Governing Body', 'By Students, For Students', 'Our aims'])
     expect(app.get('main > .page-body > .championship-band').text()).toContain('Champs 2027')
     expect(app.get('.championship-band').text()).toContain('6th–7th March')
     expect(app.get('.championship-band').text()).toContain('@ Alan Higgs Centre, Coventry')
@@ -207,10 +224,9 @@ describe('live services may be unavailable', () => {
     const transport = await import('@/api/client')
     const read = vi.spyOn(transport, 'read').mockRejectedValue(new ApiFailure('server', 'Service unavailable', 500))
     const { app } = await visit('/')
-    await vi.waitFor(() => expect(app.findAll('[role="alert"]').length).toBe(1))
-    expect(read.mock.calls.map(([path]) => path)).toContain('/social/posts')
+    await vi.waitFor(() => expect(read.mock.calls.map(([path]) => path)).toContain('/social/posts'))
     expect(app.find('.instagram-carousel').exists()).toBe(false)
-    expect(app.get('h1').text()).toBe('University lifesaving, together')
+    expect(app.get('h1').text()).toBe('British Universities Lifesaving Clubs’ Association')
     expect(app.find('.home-carousel .hero-photo').exists()).toBe(true)
     expect(app.text()).toContain('By Students, For Students')
     expect(app.text()).toContain('Find a club')
@@ -224,7 +240,7 @@ describe('live services may be unavailable', () => {
     const { app, router } = await visit('/resources')
     await router.push('/about')
     await flushPromises()
-    expect(app.get('h1').text()).toBe('About BULSCA')
+    expect(app.get('h1').text()).toBe('About')
     expect(app.find('[role="alert"]').exists()).toBe(false)
   })
 })

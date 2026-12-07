@@ -1,28 +1,38 @@
 import { ApiFailure } from '@/api/errors'
 import type { PublicCollection, PublicDocument, PublicEntry } from '@/api/public/types'
+import type { Query } from '@/api/public'
 import * as data from './data'
 import { previewPresentation } from '@/content/presentation'
 import archives from '@/content/championships.json'
 
 function find(entries: PublicEntry[], slug: string) {
-  const found = entries.find(item => item.slug === slug || String(item.id) === slug)
+  const found = entries.find(item => item.slug === slug || String(item.id) === slug ||
+    (/^[1-9]\d*$/.test(slug) && item.slug.endsWith(`.${slug}`)))
   if (!found) throw new ApiFailure('not_found', 'This sample record could not be found.', 404)
   return found
 }
-function collection(entries: PublicEntry[], query: Record<string, string>): PublicCollection {
-  const q = (query.q || '').toLowerCase()
+function collection(entries: PublicEntry[], query: Query): PublicCollection {
+  const q = typeof query.q === 'string' ? query.q.toLowerCase() : ''
+  const names = Array.isArray(query.tag_names) ? query.tag_names : []
   const filtered = entries.filter(item => (!q || `${item.title} ${item.summary || ''}`.toLowerCase().includes(q))
-    && (!query.tag || item.tags?.includes(query.tag)))
+    && (typeof query.tag !== 'string' || !query.tag || item.tags?.includes(query.tag))
+    && (!names.length || names.some(name => item.tags?.includes(name))))
   const page = Math.max(1, Number(query.page) || 1)
   return { data: filtered.slice((page - 1) * 6, page * 6), meta: { current_page: page, last_page: Math.max(1, Math.ceil(filtered.length / 6)), total: filtered.length } }
 }
-export function previewResponse(endpoint: string, params: Record<string, string>, query: Record<string, string>): unknown {
+export function previewResponse(endpoint: string, params: Record<string, string>, query: Query): unknown {
   const directories: Record<string, PublicEntry[]> = {
     highlights: data.competitions, social: data.social, clubs: data.clubs, committees: data.committees,
     competitions: data.competitions, championships: data.championships, seasons: data.seasons,
     'resource-pages': data.resourcePages, resources: data.resources, sercs: data.sercs, casualties: data.casualties,
   }
-  if (directories[endpoint]) return collection(directories[endpoint], query)
+  if (directories[endpoint]) {
+    const entries = directories[endpoint]
+    const result = collection(entries, query)
+    return endpoint === 'sercs' || endpoint === 'casualties'
+      ? { ...result, filters: { tags: [...new Set(entries.flatMap(entry => entry.tags || []))].sort() } }
+      : result
+  }
   const season = params.season === 'current' ? '2026-27' : params.season || '2026-27'
   let item: PublicDocument
   switch (endpoint) {

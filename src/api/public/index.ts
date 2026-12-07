@@ -12,17 +12,23 @@ export type Endpoint = keyof typeof contract.endpoints
 export type CollectionEndpoint = 'highlights' | 'social' | 'clubs' | 'committees' | 'competitions' | 'championships' | 'seasons' | 'resource-pages' | 'resources' | 'sercs' | 'casualties'
 export type DetailEndpoint = 'club' | 'committee' | 'member' | 'competition' | 'championship' | 'league' | 'resource-page' | 'resource' | 'serc' | 'casualty'
 export type Params = Record<string, string>
+export type Query = Record<string, string | string[]>
 const competitionClient = axios.create({ baseURL: competitionApiBase, timeout: 8000, headers: { Accept: 'application/json' } })
 
-export function endpointPath(endpoint: Endpoint, params: Params = {}, query: Params = {}) {
+export function endpointPath(endpoint: Endpoint, params: Params = {}, query: Query = {}) {
   const path = contract.endpoints[endpoint].path.replace(/\{(\w+)\}/g, (_, key: string) => {
     if (!params[key]) throw new Error(`Missing endpoint parameter: ${key}`)
     return encodeURIComponent(params[key])
   })
-  const suffix = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== '')).toString()
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (Array.isArray(value)) for (const item of value) search.append(`${key}[]`, item)
+    else if (value) search.set(key, value)
+  }
+  const suffix = search.toString()
   return path + (suffix ? `?${suffix}` : '')
 }
-async function request<T>(endpoint: Endpoint, valid: (value: unknown) => value is T, signal: AbortSignal, params: Params = {}, query: Params = {}): Promise<T> {
+async function request<T>(endpoint: Endpoint, valid: (value: unknown) => value is T, signal: AbortSignal, params: Params = {}, query: Query = {}): Promise<T> {
   signal.throwIfAborted()
   if (previewMode) {
     const { previewResponse } = await import('@/preview/service')
@@ -33,7 +39,7 @@ async function request<T>(endpoint: Endpoint, valid: (value: unknown) => value i
   }
   return read(endpointPath(endpoint, params, query), valid, signal, contract.endpoints[endpoint].path, contract.endpoints[endpoint].service === 'competition' ? competitionClient : apiClient)
 }
-export const getCollection = (endpoint: CollectionEndpoint, signal: AbortSignal, query: Params = {}) => request(endpoint, isCollection, signal, {}, query)
+export const getCollection = (endpoint: CollectionEndpoint, signal: AbortSignal, query: Query = {}) => request(endpoint, isCollection, signal, {}, query)
 export const getDocument = (endpoint: DetailEndpoint, signal: AbortSignal, params: Params) => request(endpoint, isDocumentResponse, signal, params)
 export const getResourceAccess = (signal: AbortSignal, id: string) => request('resource-access', isAccess, signal, { id })
 export const getContactConfig = (signal: AbortSignal) => request('contact-config', isContactConfig, signal)

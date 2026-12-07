@@ -1,73 +1,89 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { departments, pages } from '@/content/pages'
+import { getDocument } from '@/api/public'
+import { useApi } from '@/composables/useApi'
+import { usePageMetadata } from '@/composables/usePageMetadata'
+import { pages } from '@/content/pages'
+import { presentation } from '@/services/presentation'
+import CommitteeProfileCard from '@/components/CommitteeProfileCard.vue'
 import ContentSections from '@/components/ContentSections.vue'
-import SafeLink from '@/components/SafeLink.vue'
-import ApiSection from '@/components/ApiSection.vue'
-import PageLayout from '@/components/PageLayout.vue'
+import FreshersClubs from '@/components/FreshersClubs.vue'
+import LegacyPhoto from '@/components/LegacyPhoto.vue'
 import NavigationTile from '@/components/NavigationTile.vue'
-import CardFrame from '@/components/CardFrame.vue'
-import { bundledImages } from '@/content/presentation'
-function tileImage(index: number) {
-  return bundledImages[index % bundledImages.length]?.url
-}
+import PageLayout from '@/components/PageLayout.vue'
+import RecentCompetitionResults from '@/components/RecentCompetitionResults.vue'
+import SafeLink from '@/components/SafeLink.vue'
 
 const route = useRoute()
 const page = computed(() => pages[String(route.meta.content)] || pages.about!)
-const tiled = computed(() =>
-  ['about', 'freshers', 'involved', 'competitions', 'welfare'].includes(String(route.meta.content)),
+usePageMetadata(() => page.value.title)
+const welfare = computed(() => page.value === pages.welfare)
+const competitions = computed(() => page.value === pages.competitions)
+const tiled = computed(() => competitions.value || page.value === pages.involved)
+const championshipTitle = computed(() => presentation.config.value.championship_campaign?.title)
+const { data, execute, clear } = useApi((signal: AbortSignal) =>
+  getDocument('committee', signal, { season: 'current' }),
+)
+const officer = computed(() =>
+  data.value?.data.entries?.find((member) => member.role_label?.toLowerCase().includes('welfare')),
+)
+watch(
+  welfare,
+  (active) => {
+    if (active) void execute()
+    else clear()
+  },
+  { immediate: true },
 )
 </script>
+
 <template>
-  <PageLayout :title="page.title">
-    <nav aria-label="Breadcrumb">
-      <RouterLink to="/">Home</RouterLink><span v-if="route.path !== '/'"> / {{ page.title }}</span>
+  <PageLayout
+    :title="page.title"
+    :subtitle="page.subtitle"
+    :banner-photo="page.bannerPhoto"
+    :banner-logo="page.bannerLogo"
+  >
+    <RecentCompetitionResults v-if="competitions" />
+    <p v-if="page.intro">{{ page.intro }}</p>
+    <nav v-if="page.links && tiled" class="navigation-tiles" aria-label="Related pages">
+      <NavigationTile
+        v-for="link in page.links"
+        :key="link.url"
+        :title="(link.url === '/competitions/championships' && championshipTitle) || link.label"
+        :to="link.url"
+        :image="link.image"
+      />
     </nav>
-    <header class="page-intro">
-      <p class="eyebrow">British Universities Life Saving Clubs’ Association</p>
-      <p>{{ page.intro }}</p>
-    </header>
+    <ContentSections v-if="page.sections" :sections="page.sections">
+      <template #after="{ index }">
+        <div v-if="page.sections?.[index]?.photos" class="flex flex-wrap justify-center gap-4 my-4">
+          <LegacyPhoto
+            v-for="photo in page.sections[index].photos"
+            :key="photo"
+            :src="photo"
+            alt=""
+            loading="lazy"
+            class="w-full max-w-80 rounded object-cover"
+          />
+        </div>
+        <FreshersClubs v-if="page.sections?.[index]?.id === 'lifesaving'" />
+        <CommitteeProfileCard
+          v-if="welfare && officer && page.sections?.[index]?.id === 'welcome'"
+          :member="officer"
+        />
+      </template>
+    </ContentSections>
     <nav
-      v-if="page.links.length"
-      aria-label="Explore this section"
-      :class="tiled ? 'navigation-tiles' : 'quick-links'"
+      v-if="page.links && !tiled"
+      :class="welfare ? 'navigation-tiles' : 'quick-links'"
+      aria-label="Related pages"
     >
-      <template v-for="(link, index) in page.links" :key="link.url"
-        ><NavigationTile
-          v-if="tiled"
-          :title="link.label"
-          :to="link.url"
-          :image="tileImage(index)"
-        /><SafeLink v-else :to="link.url">{{ link.label }}</SafeLink></template
-      >
+      <template v-for="link in page.links" :key="link.url">
+        <NavigationTile v-if="welfare" :title="link.label" :to="link.url" />
+        <SafeLink v-else :to="link.url">{{ link.label }}</SafeLink>
+      </template>
     </nav>
-    <ContentSections :sections="page.sections" />
-    <div v-if="route.meta.content === 'contact'" class="public-grid">
-      <CardFrame v-for="department in departments" :key="department.id">
-        <h2>{{ department.label }}</h2>
-        <p>{{ department.description }}</p>
-        <p>
-          <SafeLink :to="`mailto:${department.email}`">{{ department.email }}</SafeLink>
-        </p>
-        <template #footer
-          ><RouterLink
-            class="card-action"
-            :to="{ path: '/contact-form', query: { department: department.id } }"
-            >Contact {{ department.label }}</RouterLink
-          ></template
-        >
-      </CardFrame>
-    </div>
-    <ApiSection
-      v-if="route.meta.content === 'freshers'"
-      endpoint="clubs"
-      title="Find your university club"
-    />
-    <ApiSection
-      v-if="route.meta.content === 'competitions'"
-      endpoint="competitions"
-      title="Competitions and events"
-    />
   </PageLayout>
 </template>

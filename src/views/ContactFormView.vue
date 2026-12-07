@@ -54,9 +54,13 @@ async function submit() {
 onBeforeUnmount(() => { alive = false; controller?.abort() })
 </script>
 <template>
-  <PageLayout title="Contact BULSCA">
-    <nav aria-label="Breadcrumb"><RouterLink to="/">Home</RouterLink> / <RouterLink to="/contact">Contact</RouterLink> / Form</nav>
-    <p class="page-description">Choose a department and send your enquiry. Your draft stays on this page if a request fails.</p>
+  <PageLayout title="Contact Form">
+    <h2 class="header header-large">Contact</h2>
+    <p class="page-description">
+      If you've got a question or enquiry then someone at BULSCA will be happy to help. Fill out
+      the form below and let us know who you'd like to contact.
+      <template v-if="!previewMode">Your message will be forwarded to the relevant person, and you'll receive a confirmation email.</template>
+    </p>
     <p><SafeLink :to="`mailto:${department.email}`">Email {{ department.label }} directly</SafeLink> if the form is unavailable.</p>
     <RequestError v-if="configError" :error="configError" :busy="configLoading" @retry="config.execute()" />
     <p v-if="configLoading" role="status">Checking contact service availability…</p>
@@ -67,7 +71,7 @@ onBeforeUnmount(() => { alive = false; controller?.abort() })
     <form class="contact-form" novalidate :aria-busy="pending" @submit.prevent="submit">
       <fieldset :disabled="pending">
         <legend>Your enquiry</legend>
-        <label for="department">Department</label><select class="form-control" id="department" v-model="form.department"><option v-for="item in departments" :key="item.id" :value="item.id">{{ item.label }}</option></select>
+        <label for="department">Who would you like to contact?</label><select class="form-control" id="department" v-model="form.department"><option v-for="item in departments" :key="item.id" :value="item.id">{{ item.label }}</option></select>
         <template v-for="field in ['name', 'email', 'subject'] as const" :key="field">
           <label :for="field">{{ field === 'name' ? 'Your name' : field === 'email' ? 'Email address' : 'Subject' }}</label>
           <input class="form-control" :id="field" v-model="form[field]" :type="field === 'email' ? 'email' : 'text'" :maxlength="field === 'email' ? 320 : 255" required :autocomplete="field === 'subject' ? 'off' : field" :aria-invalid="!!fields[field]" :aria-describedby="fields[field] ? `${field}-error` : undefined" />

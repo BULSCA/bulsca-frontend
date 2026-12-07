@@ -2,7 +2,6 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { navigation } from '@/content/navigation'
-import logo from '@/assets/blogo.png'
 const route = useRoute()
 const mobileOpen = ref(false)
 const container = ref<HTMLElement>()
@@ -18,7 +17,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', escape))
 <template>
   <header ref="container" class="site-header">
     <div class="site-header-inner">
-      <RouterLink to="/" class="site-brand" aria-label="BULSCA home"><img :src="logo" alt="" /><span>BULSCA<small>University lifesaving</small></span></RouterLink>
+      <RouterLink to="/" class="site-brand" aria-label="BULSCA home">British Universities Lifesaving Clubs' Association</RouterLink>
       <button type="button" class="menu-toggle" aria-controls="site-navigation" :aria-expanded="mobileOpen" @click="mobileOpen = !mobileOpen">{{ mobileOpen ? 'Close menu' : 'Menu' }}</button>
       <nav id="site-navigation" aria-label="Main navigation" :class="{ 'is-open': mobileOpen }">
         <ul>
