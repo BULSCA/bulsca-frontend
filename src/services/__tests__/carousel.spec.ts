@@ -37,7 +37,7 @@ describe('home slide composition', () => {
       'brand-clubs',
     ])
     expect(slides[0]!.description).toContain('Today')
-    expect(slides[0]!.link?.url).toBe('/competitions/event.1')
+    expect(slides[0]!.link).toEqual({ label: 'Follow live', url: 'https://live.bulsca.co.uk' })
     expect(slides[0]!.image).toBeTruthy()
   })
   it('keeps current events throughout the London calendar day', () => {
@@ -47,9 +47,15 @@ describe('home slide composition', () => {
       new Date('2026-07-01T22:59:00Z'),
     )
     expect(slides[0]!.id).toBe('competition:1')
-    expect(
-      buildHeroSlides([], [competition(1, '2026-07-01')], new Date('2026-07-01T23:01:00Z'))[0]!.id,
-    ).toBe('brand-swimmer')
+    const yesterday = buildHeroSlides(
+      [],
+      [{ ...competition(1, '2026-07-01'), title: 'Example University 2026' }],
+      new Date('2026-07-01T23:01:00Z'),
+    )[0]
+    expect(yesterday?.link).toEqual({
+      label: 'Results',
+      url: 'https://results.bulsca.co.uk/resolve/01-07-2026/Example%20University',
+    })
   })
   it('includes campaigns at their start and excludes them at their end', () => {
     const scheduled = {

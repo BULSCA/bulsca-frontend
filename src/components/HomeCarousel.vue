@@ -138,12 +138,14 @@ onBeforeUnmount(() => {
       :aria-live="playing ? 'off' : 'polite'"
       :data-slide-id="active.id"
     >
-      <img v-if="active.type === 'brand'" class="carousel-logo" :src="logo" alt="BULSCA" />
-      <p class="carousel-title">{{ active.title }}</p>
-      <p v-if="active.description" class="carousel-description">{{ active.description }}</p>
-      <SafeLink v-if="active.link" class="carousel-link" :to="active.link.url">{{
-        active.link.label
-      }}</SafeLink>
+      <SafeLink v-if="active.type === 'brand' && active.link" :to="active.link.url" class="carousel-brand" :aria-label="active.link.label">
+        <img class="carousel-logo" :src="logo" alt="BULSCA" />
+      </SafeLink>
+      <template v-else>
+        <p class="carousel-title">{{ active.title }}</p>
+        <p v-if="active.description" class="carousel-description">{{ active.description }}</p>
+        <SafeLink v-if="active.link" class="carousel-link" :to="active.link.url">{{ active.link.label }}</SafeLink>
+      </template>
     </div>
     <div class="carousel-controls" aria-label="Slideshow controls">
       <button type="button" aria-label="Previous slide" @click="select(index - 1)">‹</button>

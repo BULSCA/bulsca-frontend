@@ -77,9 +77,11 @@
   padding: 1.5rem 2rem 5rem;
 }
 .carousel-logo {
-  width: clamp(4rem, 9vw, 8rem);
+  width: 12.5vw;
   height: auto;
-  margin: 0 auto 1rem;
+}
+.carousel-brand {
+  display: inline-block;
 }
 .carousel-title {
   font-family: var(--font-heading);
@@ -148,6 +150,9 @@
   font-size: 0.85rem;
 }
 @media (max-width: 600px) {
+  .carousel-logo {
+    width: 50vw;
+  }
   .banner-logo {
     display: none;
   }

@@ -23,16 +23,16 @@ watch(() => route.params.slug, async () => {
 }, { immediate: true })
 </script>
 <template>
-  <PageLayout :title="data?.data.title || 'Article'" :subtitle="data ? formatDateAuthor(data.data.created_at, data.data.author) : 'News and announcements'" :busy="loading">
-    <RouterLink to="/latest">Back to news</RouterLink>
+  <PageLayout :title="data?.data.title || 'Article'" :subtitle="data ? formatDateAuthor(data.data.created_at, data.data.author) : undefined" :busy="loading">
+    <RouterLink to="/latest">Back</RouterLink>
     <RequestError v-if="error" :error="error" :stale="!!data" :busy="loading" @retry="load" />
     <p v-if="loading && !data" role="status">Loading article…</p>
     <article v-if="data" class="article-copy">
-      <!-- Only use the versioned backend's allowlist-sanitized HTML. -->
-      <div v-html="data.data.content" />
-      <nav v-if="data.data.tags.length" aria-label="Article tags" class="mt-6 flex gap-3">
+      <nav v-if="data.data.tags.length" aria-label="Article tags" class="mb-6 flex flex-wrap gap-3">
         <RouterLink v-for="tag in data.data.tags" :key="tag.id" :to="{ path: '/latest', query: { tag: tag.slug } }">{{ tag.name }}</RouterLink>
       </nav>
+      <!-- Only use the versioned backend's allowlist-sanitized HTML. -->
+      <div v-html="data.data.content" />
       <ArticleActions :article="data.data" />
     </article>
   </PageLayout>

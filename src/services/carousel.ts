@@ -1,8 +1,8 @@
 import type { CampaignSlide } from '@/api/presentation'
 import type { PublicEntry, PublicLink } from '@/api/public/types'
 import { bundledImages, freshersImage } from '@/content/presentation'
-import { entryPath } from '@/utils/links'
 import { londonDay } from '@/utils/dates'
+import { competitionDaysFromToday, competitionHighlightLink, featuredCompetition } from './competitionHighlights'
 export interface HeroSlide {
   id: string
   title: string
@@ -17,27 +17,18 @@ export function buildHeroSlides(
   now: Date,
 ): HeroSlide[] {
   const today = londonDay(now)
-  const competition = highlights
-    .filter(
-      (item) =>
-        item.kind === 'competitions' &&
-        item.date &&
-        Number.isFinite(Date.parse(item.date)) &&
-        londonDay(new Date(item.date)) >= today,
-    )
-    .sort(
-      (a, b) =>
-        Date.parse(a.date!) - Date.parse(b.date!) || String(a.id).localeCompare(String(b.id)),
-    )[0]
+  const competition = featuredCompetition(highlights, now)
   const slides: HeroSlide[] = []
   if (competition) {
     const date = new Date(competition.date!)
+    const days = competitionDaysFromToday(competition, now)
+    const status = days === 0 ? 'Today' : days < 0 ? 'See you next year!' : 'Upcoming Competition'
     slides.push({
       id: `competition:${competition.id}`,
       title: competition.title,
-      description: `${londonDay(date) === today ? 'Today' : 'Upcoming competition'} · ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', dateStyle: 'long' }).format(date)}${competition.location ? ` · ${competition.location}` : ''}`,
+      description: `${status} · ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', dateStyle: 'long' }).format(date)}${competition.location ? ` · ${competition.location}` : ''}`,
       image: competition.image_url || bundledImages[1]!.url,
-      link: { label: 'Competition information', url: entryPath(competition) },
+      link: competitionHighlightLink(competition, now),
       type: 'competition',
     })
   }
@@ -62,7 +53,7 @@ export function buildHeroSlides(
     {
       id: 'brand-swimmer',
       title: 'University lifesaving, together',
-      description: 'Swimming, first aid, teamwork and a welcoming community.',
+      description: '',
       image: bundledImages[2]!.url,
       link: { label: 'Discover lifesaving', url: '/about' },
       type: 'brand',
@@ -70,7 +61,7 @@ export function buildHeroSlides(
     {
       id: 'brand-clubs',
       title: 'By students, for students',
-      description: 'Find your club, develop your skills and get involved.',
+      description: '',
       image: bundledImages[0]!.url,
       link: { label: 'Find a club', url: '/get-involved/clubs' },
       type: 'brand',
@@ -80,10 +71,10 @@ export function buildHeroSlides(
   if (month >= 7 && month <= 11)
     slides.push({
       id: 'freshers',
-      title: 'Hello freshers',
-      description: 'Welcome to university lifesaving.',
+      title: 'Hello Freshers 👋',
+      description: 'Welcome to university lifesaving',
       image: freshersImage,
-      link: { label: 'Find my club and more', url: '/freshers' },
+      link: { label: 'Find my club & more', url: '/freshers#clubs' },
       type: 'seasonal',
     })
   return slides

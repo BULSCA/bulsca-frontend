@@ -1,73 +1,56 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 import { useRoute } from 'vue-router'
-import { departments, pages } from '@/content/pages'
+import { pages } from '@/content/pages'
 import ContentSections from '@/components/ContentSections.vue'
 import SafeLink from '@/components/SafeLink.vue'
-import ApiSection from '@/components/ApiSection.vue'
 import PageLayout from '@/components/PageLayout.vue'
-import NavigationTile from '@/components/NavigationTile.vue'
-import CardFrame from '@/components/CardFrame.vue'
-import { bundledImages } from '@/content/presentation'
-function tileImage(index: number) {
-  return bundledImages[index % bundledImages.length]?.url
-}
+import AboutCopy from '@/content/pages/AboutCopy.vue'
+import CompetitionsCopy from '@/content/pages/CompetitionsCopy.vue'
+import ContactCopy from '@/content/pages/ContactCopy.vue'
+import CreateClubCopy from '@/content/pages/CreateClubCopy.vue'
+import DataDeletionCopy from '@/content/pages/DataDeletionCopy.vue'
+import FreshersCopy from '@/content/pages/FreshersCopy.vue'
+import GetInvolvedCopy from '@/content/pages/GetInvolvedCopy.vue'
+import InclusionCopy from '@/content/pages/InclusionCopy.vue'
+import SupportCopy from '@/content/pages/SupportCopy.vue'
+import WelfareCopy from '@/content/pages/WelfareCopy.vue'
 
+const body: Record<string, Component> = {
+  about: AboutCopy,
+  competitions: CompetitionsCopy,
+  contact: ContactCopy,
+  'create-club': CreateClubCopy,
+  deletion: DataDeletionCopy,
+  freshers: FreshersCopy,
+  involved: GetInvolvedCopy,
+  inclusion: InclusionCopy,
+  support: SupportCopy,
+  welfare: WelfareCopy,
+}
 const route = useRoute()
-const page = computed(() => pages[String(route.meta.content)] || pages.about!)
-const tiled = computed(() =>
-  ['about', 'freshers', 'involved', 'competitions', 'welfare'].includes(String(route.meta.content)),
-)
+const key = computed(() => String(route.meta.content))
+const page = computed(() => pages[key.value] || pages.about!)
+const content = computed(() => body[key.value])
 </script>
+
 <template>
-  <PageLayout :title="page.title">
-    <nav aria-label="Breadcrumb">
-      <RouterLink to="/">Home</RouterLink><span v-if="route.path !== '/'"> / {{ page.title }}</span>
-    </nav>
-    <header class="page-intro">
-      <p class="eyebrow">British Universities Life Saving Clubs’ Association</p>
-      <p>{{ page.intro }}</p>
-    </header>
-    <nav
-      v-if="page.links.length"
-      aria-label="Explore this section"
-      :class="tiled ? 'navigation-tiles' : 'quick-links'"
-    >
-      <template v-for="(link, index) in page.links" :key="link.url"
-        ><NavigationTile
-          v-if="tiled"
-          :title="link.label"
-          :to="link.url"
-          :image="tileImage(index)"
-        /><SafeLink v-else :to="link.url">{{ link.label }}</SafeLink></template
-      >
-    </nav>
-    <ContentSections :sections="page.sections" />
-    <div v-if="route.meta.content === 'contact'" class="public-grid">
-      <CardFrame v-for="department in departments" :key="department.id">
-        <h2>{{ department.label }}</h2>
-        <p>{{ department.description }}</p>
-        <p>
-          <SafeLink :to="`mailto:${department.email}`">{{ department.email }}</SafeLink>
-        </p>
-        <template #footer
-          ><RouterLink
-            class="card-action"
-            :to="{ path: '/contact-form', query: { department: department.id } }"
-            >Contact {{ department.label }}</RouterLink
-          ></template
-        >
-      </CardFrame>
+  <PageLayout
+    :title="page.title"
+    :subtitle="page.subtitle"
+    :banner-photo="page.bannerPhoto"
+    :banner-logo="page.bannerLogo"
+    full-width
+  >
+    <component :is="content" v-if="content" />
+    <div v-else class="container-responsive legacy-copy">
+      <p v-if="page.intro">{{ page.intro }}</p>
+      <ContentSections v-if="page.sections" :sections="page.sections" />
+      <nav v-if="page.links?.length" class="quick-links" aria-label="Related pages">
+        <SafeLink v-for="link in page.links" :key="link.url" :to="link.url">{{
+          link.label
+        }}</SafeLink>
+      </nav>
     </div>
-    <ApiSection
-      v-if="route.meta.content === 'freshers'"
-      endpoint="clubs"
-      title="Find your university club"
-    />
-    <ApiSection
-      v-if="route.meta.content === 'competitions'"
-      endpoint="competitions"
-      title="Competitions and events"
-    />
   </PageLayout>
 </template>

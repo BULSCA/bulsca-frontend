@@ -23,8 +23,7 @@ function selectTag(value: Tag) { void router.push({ path: '/latest', query: { ta
 function pageQuery(value: number) { return { ...route.query, page: String(value) } }
 </script>
 <template>
-  <PageLayout title="Latest news" subtitle="News" :busy="loading">
-    <p>Announcements and updates from the university lifesaving community.</p>
+  <PageLayout title="Latest" subtitle="News 📰" :busy="loading">
     <p v-if="tag" class="my-4">Tag: {{ tag }} <RouterLink to="/latest">Clear filter</RouterLink></p>
     <RequestError v-if="error" :error="error" :stale="!!data" :busy="loading" @retry="load" />
     <p v-if="error && data">Previous results may not reflect your latest filter or page selection.</p>

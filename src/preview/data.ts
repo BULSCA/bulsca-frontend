@@ -4,8 +4,8 @@ import { bundledImages } from '@/content/presentation'
 
 const entry = (kind: PublicKind, slug: string, title: string, summary: string, extra: Partial<PublicEntry> = {}): PublicEntry => ({ id: slug, kind, slug, title, summary, ...extra })
 export const clubs = [
-  entry('clubs', 'example-university.1', 'Example University Lifesaving', 'A sample university club for exploring the website.', { location: 'Example City', tags: ['Student club'] }),
-  entry('clubs', 'coastal-university.2', 'Coastal University Lifesaving', 'A second fictional club, with pool and first-aid training.', { location: 'Coastal City', tags: ['Student club'] }),
+  entry('clubs', 'example-university.1', 'Example University Lifesaving', 'A sample university club for exploring the website.', { location: '52.48,-1.90', tags: ['Student club'] }),
+  entry('clubs', 'coastal-university.2', 'Coastal University Lifesaving', 'A second fictional club, with pool and first-aid training.', { location: '50.38,-4.14', tags: ['Student club'] }),
 ]
 export const competitions = [
   entry('competitions', 'example-university-2026.1', 'Example University Competition', 'A sample league competition with team speed events and SERCs.', { date: '2026-11-14', location: 'Example University Pool', tags: ['League', 'Upcoming'] }),

@@ -6,6 +6,7 @@ import IconTextRow from '@/components/IconTextRow.vue'
 import NavigationTile from '@/components/NavigationTile.vue'
 import ChampionshipBand from '@/components/ChampionshipBand.vue'
 import InstagramCarousel from '@/components/InstagramCarousel.vue'
+import HomeCompetitionHighlight from '@/components/HomeCompetitionHighlight.vue'
 import { useApi } from '@/composables/useApi'
 import { getCollection } from '@/api/public'
 import { presentation } from '@/services/presentation'
@@ -17,18 +18,16 @@ const freshersTileImage = bundledImages[2]!.url
 const clubsTileImage = bundledImages[0]!.url
 </script>
 <template>
-  <PageLayout title="University lifesaving, together" home full-width>
+  <PageLayout title="British Universities Lifesaving Clubs’ Association" home full-width>
     <template #hero><HomeCarousel :highlights="data?.data || []" /></template>
     <PageSection>
-      <header class="home-intro">
-        <p class="eyebrow">British Universities Life Saving Clubs’ Association</p>
-      </header>
+      <h1 class="sr-only">British Universities Lifesaving Clubs’ Association</h1>
       <div class="feature-rows">
         <IconTextRow title="Acting Governing Body" icon="announcement"
           ><p>
-            BULSCA acts as the governing body for lifesaving sport while at university. We oversee
-            the development of university lifesaving clubs and the smooth running of an annual
-            league.
+            BULSCA acts as the governing body for lifesaving sport while at University. We are an
+            organisation overseeing the development of university lifesaving clubs, and ensure the
+            smooth-running of an annual league.
           </p></IconTextRow
         >
         <IconTextRow title="By Students, For Students" icon="people" reverse
@@ -37,11 +36,11 @@ const clubsTileImage = bundledImages[0]!.url
             graduates from higher education institutions.
           </p></IconTextRow
         >
-        <IconTextRow title="Our Aims" icon="growth"
+        <IconTextRow title="Our aims" icon="growth"
           ><p>
-            Our aims are to promote the training and development of lifesaving skills, promote
-            lifesaving as a sport and oversee competitive lifesaving between higher education
-            institutions.
+            Our aims are to promote the training and development of lifesaving skills, to promote
+            and develop lifesaving as a sport and to oversee competitive lifesaving between Higher
+            Education institutions.
           </p></IconTextRow
         >
       </div>
@@ -53,6 +52,7 @@ const clubsTileImage = bundledImages[0]!.url
         /><NavigationTile title="Find a club" to="/get-involved/clubs" :image="clubsTileImage" />
       </nav>
     </PageSection>
+    <HomeCompetitionHighlight :entries="data?.data || []" />
     <ChampionshipBand
       v-if="config.championship_campaign"
       :campaign="config.championship_campaign"

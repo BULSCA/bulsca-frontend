@@ -8,9 +8,7 @@ button, summary { cursor: pointer; }
 .skip-link:focus { top: .5rem; }
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--color-bulsca-red, #9e0d06); color: white; box-shadow: 0 2px 12px #0002; }
 .site-header-inner { max-width: 1440px; margin: auto; padding: .9rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-.site-brand { display: flex; align-items: center; gap: .7rem; color: white; font-size: 1.35rem; font-weight: bold; text-decoration: none; }
-.site-brand img { width: 48px; height: 48px; object-fit: contain; }
-.site-brand small { display: block; font-size: .7rem; font-weight: normal; }
+.site-brand { max-width: min(68%, 24rem); color: white; font-size: clamp(.85rem, 1.45vw, 1.1rem); line-height: 1.15; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
 .menu-toggle { margin-left: auto; border: 1px solid #ffffff80; padding: .5rem .8rem; border-radius: .3rem; }
 #site-navigation { display: none; flex-basis: 100%; }
 #site-navigation.is-open { display: block; }

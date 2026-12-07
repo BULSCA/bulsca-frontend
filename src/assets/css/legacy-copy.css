@@ -1,0 +1,75 @@
+.legacy-copy .container-responsive,
+.legacy-copy .container-boast {
+  min-width: 0;
+}
+
+.legacy-copy .grid {
+  gap: 1.25rem;
+}
+
+.legacy-copy .image-link-group,
+.legacy-copy .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+.legacy-copy .image-link {
+  background: var(--color-bulsca-blue) center / cover no-repeat;
+  border-radius: var(--site-radius);
+  overflow: hidden;
+}
+
+.legacy-copy .image-link > a {
+  display: grid;
+  min-height: 9rem;
+  padding: 1rem;
+  place-items: center;
+  background: #0006;
+  color: white;
+  font: 700 1.5rem var(--font-heading);
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.legacy-copy .image-link > a:hover,
+.legacy-copy .image-link > a:focus-visible {
+  background: #070660c9;
+}
+
+.legacy-copy .faq {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.legacy-copy .faq summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.legacy-copy .faq p {
+  padding-top: 0.5rem;
+}
+
+.legacy-copy .file-link a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--site-radius);
+}
+
+.legacy-copy iframe {
+  max-width: 100%;
+  border: 0;
+}
+
+#clubs,
+#gallery,
+#faq,
+#previous,
+#entries {
+  scroll-margin-top: 6rem;
+}

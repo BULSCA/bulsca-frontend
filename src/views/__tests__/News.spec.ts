@@ -68,7 +68,7 @@ describe('public news screens', () => {
     list.wrapper.unmount()
     vi.mocked(getArticleBySlug).mockRejectedValue(new ApiFailure('not_found', 'This content could not be found.'))
     const detail = await screen('/article/missing.99')
-    expect(detail.wrapper.text()).toContain('Back to news')
+    expect(detail.wrapper.get('a[href="/latest"]').text()).toBe('Back')
     expect(detail.wrapper.get('[role="alert"]').text()).toContain('could not be found')
   })
   it('renders the safe detail contract and removes old detail on a new-article failure', async () => {
