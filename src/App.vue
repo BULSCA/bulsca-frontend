@@ -8,8 +8,11 @@ import { reportError } from './services/diagnostics'
 import { previewMode } from './config'
 import PageLayout from './components/PageLayout.vue'
 import GlobalNotice from './components/GlobalNotice.vue'
+import HolidayConfetti from './components/HolidayConfetti.vue'
+import { provideHolidayEffects } from './composables/useHolidayEffects'
 const route = useRoute()
 const router = useRouter()
+provideHolidayEffects()
 const routeFailed = ref(false)
 router.onError(() => { routeFailed.value = true; reportError('route', '/navigation') })
 router.afterEach((_to, _from, failure) => { if (!failure) routeFailed.value = false })
@@ -34,5 +37,6 @@ router.afterEach((_to, _from, failure) => { if (!failure) routeFailed.value = fa
       <component :is="Component" />
     </ErrorBoundary>
   </RouterView>
+  <HolidayConfetti :key="route.path" />
   <ErrorBoundary route-template="/footer"><Footer /></ErrorBoundary>
 </template>
