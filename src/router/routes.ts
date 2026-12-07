@@ -1,11 +1,10 @@
 import type { RouteRecordRaw } from 'vue-router'
 import type { LocationQuery } from 'vue-router'
-import { pages } from '@/content/pages'
 import { browsePages } from '@/content/browse'
 const StaticPage = () => import('@/views/StaticPageView.vue')
 const BrowsePage = () => import('@/views/PublicBrowseView.vue')
 const PortalPage = () => import('@/views/PortalView.vue')
-const staticRoute = (path: string, name: string, content: string): RouteRecordRaw => ({ path, name, component: StaticPage, meta: { content, title: pages[content]!.title } })
+const staticRoute = (path: string, name: string, content: string): RouteRecordRaw => ({ path, name, component: StaticPage, meta: { content } })
 const browseRoute = (path: string, name: string, browse: string): RouteRecordRaw => ({ path, name, component: browse === 'member' ? () => import('@/views/CommitteeMemberView.vue') : BrowsePage, meta: { browse, title: browsePages[browse]!.title } })
 const handoff = (path: string, name: string): RouteRecordRaw => ({ path, name, component: PortalPage, meta: { title: 'Member and management portal' } })
 function legacyTrainingQuery(query: LocationQuery) {
@@ -13,7 +12,7 @@ function legacyTrainingQuery(query: LocationQuery) {
   return { ...rest, q: rest.q || search, year: rest.year || (when === 'all' ? undefined : when), location: rest.location || (where === 'all' ? undefined : where), group: rest.group === 'all' ? undefined : rest.group }
 }
 export const routes: RouteRecordRaw[] = [
-  { path: '/', name: 'home', component: () => import('@/views/HomeView.vue'), meta: { title: pages.home!.title } }, staticRoute('/about', 'about', 'about'),
+  { path: '/', name: 'home', component: () => import('@/views/HomeView.vue'), meta: { title: 'British Universities Lifesaving Clubs’ Association' } }, staticRoute('/about', 'about', 'about'),
   { path: '/about/records', name: 'records', component: () => import('@/views/RecordsView.vue'), meta: { title: 'Records' } },
   staticRoute('/freshers', 'freshers', 'freshers'), staticRoute('/get-involved', 'get-involved', 'involved'),
   staticRoute('/get-involved/clubs/create', 'create-club', 'create-club'),

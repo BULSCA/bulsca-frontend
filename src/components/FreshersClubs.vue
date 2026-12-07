@@ -25,7 +25,7 @@ const hasMap = computed(() => clubs.value.some(clubLocation))
 </script>
 
 <template>
-  <h3 id="clubs">Clubs</h3>
+  <h3 id="clubs" class="scroll-mt-24">Clubs</h3>
   <p>
     Lifesaving is provided by university clubs through their local branches.
     <template v-if="data?.meta.total">

@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getCollection, getDocument, type CollectionEndpoint, type DetailEndpoint, type Params } from '@/api/public'
 import type { DocumentResponse, PublicCollection } from '@/api/public/types'
 import { browsePages } from '@/content/browse'
-import { pages } from '@/content/pages'
+import { championshipLinks, championshipSections, pages } from '@/content/pages'
 import { ApiFailure } from '@/api/errors'
 import { useApi } from '@/composables/useApi'
 import RequestError from '@/components/RequestError.vue'
@@ -15,7 +15,7 @@ import ContentSections from '@/components/ContentSections.vue'
 import SafeLink from '@/components/SafeLink.vue'
 import DocumentAccess from '@/components/DocumentAccess.vue'
 import RecentCompetitionResults from '@/components/RecentCompetitionResults.vue'
-import ChampionshipsCopy from '@/content/pages/ChampionshipsCopy.vue'
+import NavigationTile from '@/components/NavigationTile.vue'
 import { clubLocation } from '@/utils/clubLocations'
 import archives from '@/content/championships.json'
 import { publicImageUrl } from '@/api/presentation'
@@ -78,7 +78,13 @@ onBeforeUnmount(() => clearTimeout(timer))
     <nav aria-label="Breadcrumb"><RouterLink to="/">Home</RouterLink> / {{ definition.title }}</nav>
     <h2 v-if="definition.endpoint === 'clubs'" class="header">Active Clubs</h2>
     <p v-if="definition.intro && definition.endpoint !== 'championships'" class="page-description">{{ definition.intro }}</p>
-    <ChampionshipsCopy v-if="definition.endpoint === 'championships'" />
+    <template v-if="definition.endpoint === 'championships'">
+      <nav class="navigation-tiles" aria-label="Championship information">
+        <NavigationTile v-for="link in championshipLinks" :key="link.url" :title="link.label" :to="link.url" :image="link.image" />
+      </nav>
+      <a href="#previous">Looking for previous years?</a>
+      <ContentSections :sections="championshipSections" />
+    </template>
     <p v-if="definition.endpoint === 'sercs'" class="page-description">
       <strong>Please note:</strong> Packs may not accurately reflect how a SERC ran on the day.
       Last minute changes often occur, that are not included here. Packs are for training and guidance
@@ -120,10 +126,10 @@ onBeforeUnmount(() => clearTimeout(timer))
       <h2>Championships {{ route.params.year }} archive</h2>
       <p>These details are copied from the published historical page. Entry forms, deadlines and prices are archival; do not use them as current event information.</p>
       <ContentSections :sections="archive.sections" />
-      <nav id="entries" class="quick-links" aria-label="Archived event links"><SafeLink v-for="link in archive.links" :key="link.url" :to="link.url">{{ link.label }}</SafeLink></nav>
+      <nav id="entries" class="quick-links scroll-mt-24" aria-label="Archived event links"><SafeLink v-for="link in archive.links" :key="link.url" :to="link.url">{{ link.label }}</SafeLink></nav>
     </section>
     <template v-if="collection">
-      <h2 v-if="definition.endpoint === 'championships'" id="previous">Previous years</h2>
+      <h2 v-if="definition.endpoint === 'championships'" id="previous" class="scroll-mt-24">Previous years</h2>
       <p v-if="!collection.data.length" role="status">No matching items are published here. Try another search or browse the related pages.</p>
       <PublicCards :entries="collection.data" />
       <nav v-if="collection.meta.last_page > 1" class="quick-links" aria-label="Result pages">
@@ -143,7 +149,7 @@ onBeforeUnmount(() => clearTimeout(timer))
       <div v-if="document.images?.length" class="public-gallery">
         <figure v-for="image in document.images" :key="image.url"><img v-if="publicImageUrl(image.url)" :src="image.url" :alt="image.label" loading="lazy" /></figure>
       </div>
-      <nav v-if="document.links?.length" :id="definition.endpoint === 'championship' ? 'entries' : undefined" class="quick-links" aria-label="Useful links"><SafeLink v-for="link in document.links" :key="link.url" :to="link.url">{{ link.label }}</SafeLink></nav>
+      <nav v-if="document.links?.length" :id="definition.endpoint === 'championship' ? 'entries' : undefined" class="quick-links scroll-mt-24" aria-label="Useful links"><SafeLink v-for="link in document.links" :key="link.url" :to="link.url">{{ link.label }}</SafeLink></nav>
       <section v-if="document.entries?.length" class="content-section">
         <template v-if="isCurrentCommittee">
           <h2 class="header">Meet your Committee</h2>
