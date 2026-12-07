@@ -120,14 +120,14 @@ function hideBrokenImage(event: Event) {
 <template>
   <section
     v-if="posts.length"
-    class="instagram-carousel"
+    class="instagram-carousel bg-white py-12 text-center"
     :aria-labelledby="headingId"
     @focusin="pauseForFocus"
     @focusout="leaveCarousel"
   >
     <h2 :id="headingId" class="header header-larger">Latest from the BULSCA Instagram</h2>
     <div
-      class="instagram-viewport"
+      class="instagram-viewport relative overflow-clip"
       @mouseenter="hovered = true"
       @mouseleave="hovered = false"
       @touchstart.passive="startSwipe"
@@ -151,7 +151,7 @@ function hideBrokenImage(event: Event) {
               :key="post.image"
               :src="post.image"
               alt=""
-              class="instagram-photo"
+              class="instagram-photo absolute inset-0 size-full object-cover"
               width="320"
               height="320"
               loading="lazy"
@@ -181,10 +181,11 @@ function hideBrokenImage(event: Event) {
         />
       </template>
     </div>
-    <div v-if="posts.length > 1" class="instagram-dots">
+    <div v-if="posts.length > 1" class="instagram-dots flex flex-wrap justify-center gap-2">
       <button
         v-for="(post, index) in posts"
         :key="post.id"
+        class="size-3 cursor-pointer rounded-full"
         type="button"
         :aria-label="`Show Instagram post ${index + 1}`"
         :aria-current="index === activeIndex ? 'true' : undefined"
@@ -198,9 +199,6 @@ function hideBrokenImage(event: Event) {
 <style scoped>
 .instagram-carousel {
   --slide-width: min(350px, 100vw);
-  padding-block: 3rem;
-  background: white;
-  text-align: center;
 }
 
 .instagram-carousel h2 {
@@ -208,8 +206,6 @@ function hideBrokenImage(event: Event) {
 }
 
 .instagram-viewport {
-  position: relative;
-  overflow: clip;
   touch-action: pan-y pinch-zoom;
 }
 
@@ -262,14 +258,6 @@ function hideBrokenImage(event: Event) {
 .instagram-track:has(:focus-visible),
 .instagram-track:has(:focus-visible) .instagram-thumbnail {
   transition: none;
-}
-
-.instagram-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .instagram-photo[hidden] {
@@ -325,31 +313,16 @@ function hideBrokenImage(event: Event) {
 }
 
 .instagram-dots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
   margin: 1rem 1rem 0.5rem;
 }
 
 .instagram-dots button {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
   background: #d1d5db;
-  cursor: pointer;
   transition: background-color 150ms;
 }
 
 .instagram-dots button:hover,
 .instagram-dots [aria-current='true'] {
   background: var(--color-bulsca-blue);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .instagram-track,
-  .instagram-thumbnail {
-    transition: none;
-  }
 }
 </style>
